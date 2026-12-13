@@ -1,103 +1,122 @@
-import Image from "next/image";
+import Link from "next/link";
+import { serverClient } from "@/lib/pb";
 
-export default function Home() {
+const STATUS_BADGE: Record<string, string> = {
+  draft: "bg-gray-200",
+  submitted: "bg-blue-100 text-blue-800",
+  returned: "bg-amber-100 text-amber-800",
+  approved: "bg-green-100 text-green-800",
+};
+
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string>>;
+}) {
+  const sp = await searchParams;
+  const pb = await serverClient();
+
+  const filters: string[] = [];
+  if (sp.q) {
+    const q = sp.q.replace(/"/g, '\\"');
+    filters.push(`(episode_id ~ "${q}" || participant.participant_code ~ "${q}")`);
+  }
+  if (sp.status) filters.push(`status = "${sp.status}"`);
+  if (sp.type) filters.push(`final_stroke_type = "${sp.type}"`);
+
+  let episodes = await pb.collection("stroke_episodes").getFullList({
+    filter: filters.join(" && ") || undefined,
+    expand: "participant",
+    sort: "-created",
+  });
+
+  // follow-up status filter needs a join; post-filter in JS at pilot scale
+  if (sp.due === "1" && episodes.length) {
+    const today = new Date().toISOString().slice(0, 10);
+    const epFilter = episodes.map((e) => `episode = "${e.id}"`).join(" || ");
+    const dueFups = await pb.collection("follow_ups").getFullList({
+      filter: `(${epFilter}) && due_date <= "${today} 23:59:59" && contact_outcome = ""`,
+    });
+    const dueSet = new Set(dueFups.map((f: any) => f.episode));
+    episodes = episodes.filter((e) => dueSet.has(e.id));
+  }
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-semibold">Case register</h1>
+        <Link href="/episodes/new" className="bg-blue-600 text-white rounded px-3 py-1.5 text-sm">
+          New case
+        </Link>
+      </div>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      <form className="flex flex-wrap gap-2 text-sm" method="get">
+        <input name="q" defaultValue={sp.q} placeholder="Code or episode ID" className="border rounded px-2 py-1.5" />
+        <select name="status" defaultValue={sp.status ?? ""} className="border rounded px-2 py-1.5">
+          <option value="">All statuses</option>
+          {["draft", "submitted", "returned", "approved"].map((s) => <option key={s}>{s}</option>)}
+        </select>
+        <select name="type" defaultValue={sp.type ?? ""} className="border rounded px-2 py-1.5">
+          <option value="">All stroke types</option>
+          {["ischaemic", "intracerebral_haemorrhage", "subarachnoid_haemorrhage", "undetermined"].map((t) => <option key={t}>{t}</option>)}
+        </select>
+        <label className="flex items-center gap-1.5">
+          <input type="checkbox" name="due" value="1" defaultChecked={sp.due === "1"} />
+          Follow-up due
+        </label>
+        <button className="border rounded px-3 py-1.5">Filter</button>
+      </form>
+
+      {/* desktop table */}
+      <div className="hidden md:block border rounded-lg bg-white overflow-hidden">
+        <table className="w-full text-sm">
+          <thead className="bg-gray-50 text-left text-xs text-gray-500">
+            <tr>
+              <th className="px-3 py-2">Episode</th>
+              <th className="px-3 py-2">Participant</th>
+              <th className="px-3 py-2">Type</th>
+              <th className="px-3 py-2">Stroke type</th>
+              <th className="px-3 py-2">Arrival</th>
+              <th className="px-3 py-2">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {episodes.map((e) => (
+              <tr key={e.id} className="border-t hover:bg-gray-50">
+                <td className="px-3 py-2 font-mono">
+                  <Link className="text-blue-600" href={`/episodes/${e.id}`}>{e.episode_id}</Link>
+                </td>
+                <td className="px-3 py-2 font-mono">{e.expand?.participant?.participant_code}</td>
+                <td className="px-3 py-2">{e.episode_type}</td>
+                <td className="px-3 py-2">{e.final_stroke_type || "—"}</td>
+                <td className="px-3 py-2">{e.arrival_datetime?.slice(0, 10) || "—"}</td>
+                <td className="px-3 py-2">
+                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${STATUS_BADGE[e.status]}`}>{e.status}</span>
+                </td>
+              </tr>
+            ))}
+            {episodes.length === 0 && (
+              <tr><td colSpan={6} className="px-3 py-6 text-center text-gray-400">No cases match.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* phone cards */}
+      <div className="md:hidden space-y-2">
+        {episodes.map((e) => (
+          <Link key={e.id} href={`/episodes/${e.id}`} className="block border rounded-lg bg-white p-3">
+            <div className="flex justify-between">
+              <span className="font-mono font-medium">{e.episode_id}</span>
+              <span className={`px-2 py-0.5 rounded text-xs font-medium ${STATUS_BADGE[e.status]}`}>{e.status}</span>
+            </div>
+            <div className="text-sm text-gray-500 mt-1">
+              {e.expand?.participant?.participant_code} · {e.final_stroke_type || "stroke type —"} · {e.arrival_datetime?.slice(0, 10) || "no arrival"}
+            </div>
+          </Link>
+        ))}
+        {episodes.length === 0 && <div className="text-center text-gray-400 py-6">No cases match.</div>}
+      </div>
     </div>
   );
 }

@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# IIJSC Stroke Research Registry — PocketBase build
 
-## Getting Started
+Private, responsive web app taking an eligible stroke case from **data entry →
+review → coded CSV export**, driven by `data-dictionary.csv` as the single
+source of truth. Backend is **PocketBase 0.43** (collections + API rules +
+`pb_hooks`); frontend is Next.js 15 + TypeScript.
 
-First, run the development server:
+## Layout
+
+| Path | Role |
+|---|---|
+| `data-dictionary.csv` | Versioned field dictionary: key, label, definition, type, allowed values, unit, source, required stage, `essential_at_submit`, missing-data options, visibility rule, validation rules, export file. |
+| `pb/pb_migrations/` | Collection schema + API rules + indexes (incl. partial unique index on `client_request_id`). |
+| `pb/pb_hooks/main.pb.js` | Code generation (`P-…`, `E-…` via `counters`), edit-lock guards, status-field protection, submit/approve/return/reopen endpoints `/api/registry/{submit,review}`, field-level `audit_log`, follow-up milestone generation, death propagation (`NA`), users self-edit guard. |
+| `pb/pb_hooks/registry-utils.js` | Shared hook helpers (CJS module; required per-callback — PocketBase hook callbacks run in isolated realms, file scope is not shared). |
+| `lib/` | `dictionary.ts` (loader), `csv.ts`, `validation.ts` (ranges, cross-field rules, essential-at-submit), `followups.ts` (30/90/180-day windows), `export.ts` (CSV + manifest builder), `pb.ts`/`pb-browser.ts` (server/browser clients). |
+| `app/` | Pages: `/` case register, `/episodes/new`, `/episodes/[id]` (dictionary-driven form), `/review`, `/export`, `/summary`, `/admin`, `/login`; `actions.ts` server actions; `api/export/route.ts` zipped export. |
+| `scripts/` | `check-dictionary.ts`, `seed.ts`, `verify-export.ts`, `test-rules.ts`, `lib.ts`. Node 24 runs them via native TS type-stripping. |
+
+## Commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# install deps once
+npm install
+
+# create/reset the backend database
+npm run pb:migrate
+pocketbase superuser upsert --dir pb/pb_data admin@iijsc.test <password>
+
+# run PocketBase (http://127.0.0.1:8090, admin UI at /_/)
+npm run pb
+
+# seed users + synthetic cohort (ischaemic, haemorrhagic, unknown-onset,
+# rehab-only, recurrent, unreachable follow-up, death propagation)
+npm run seed
+
+# checks
+npm run check:dictionary   # dictionary integrity + identifier boundary
+npm run test:rules        # backend permission tests (UPDATE locks, workflow)
+npm run verify:export     # builds export via the real code path, verifies
+                          # counts + sha256 manifest into exports/<ts>/
+
+# frontend
+npm run dev               # http://localhost:3000
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Seed users (password `registry-staff-123`): `entrant@iijsc.test` (data_entry),
+`reviewer@iijsc.test` (reviewer), `exporter@iijsc.test` (admin, `can_export`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Workflow
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`draft → submitted → approved`, `return` (submitted→returned, reason required),
+`reopen` (approved→draft, reason required, removes the episode from the current
+approved export). All transitions go through `/api/registry/{submit,review}` —
+direct `status` PATCHes are rejected by hooks. Edit lock: episodes are read-only
+for non-superusers once they leave `draft`/`returned`; `acute_outcomes` and
+`rehab_stays` inherit the parent lock. `follow_ups` stay editable after approval
+because the 30/90/180-day milestones accrue later.
 
-## Learn More
+## Export
 
-To learn more about Next.js, take a look at the following resources:
+`GET /api/export` (requires `can_export` or admin; recorded in `export_events`)
+returns a zip containing `episodes.csv` (one row per episode), `rehab_stays.csv`,
+`follow_ups.csv`, `data-dictionary.csv`, `manifest.json` (version, filters,
+approval rule, row counts, SHA-256 per file). Missing-data codes `UNK/ND/NP/NA`
+are preserved. No direct identifiers exist in the schema — `check-dictionary`
+enforces the boundary.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Acceptance status (synthetic cohort)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `check:dictionary` — 50 fields, all checks pass.
+- `test:rules` — data-entry `UPDATE` on approved/submitted records rejected at
+  the backend (403); direct status flips rejected; reviewer field edits denied;
+  export_events write restricted; anonymous listing returns empty set; positive
+  workflow paths verified (draft→submitted→approved; reopen requires reason).
+- `verify:export` — 5 approved episodes → 5 `episodes.csv` rows; participant
+  with 2 episodes counted once; episode with 2 rehab stays appears once in
+  `episodes.csv` and twice in `rehab_stays.csv`; all exported columns have
+  dictionary entries; manifest SHA-256s match.
+- Export endpoint: anonymous → redirect to login; `data_entry` role → 403.
