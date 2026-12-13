@@ -15,7 +15,7 @@ source of truth. Backend is **PocketBase 0.43** (collections + API rules +
 | `pb/pb_hooks/registry-utils.js` | Shared hook helpers (CJS module; required per-callback — PocketBase hook callbacks run in isolated realms, file scope is not shared). |
 | `lib/` | `dictionary.ts` (loader), `csv.ts`, `validation.ts` (ranges, cross-field rules, essential-at-submit), `followups.ts` (30/90/180-day windows), `export.ts` (CSV + manifest builder), `pb.ts`/`pb-browser.ts` (server/browser clients). |
 | `app/` | Pages: `/` case register, `/episodes/new`, `/episodes/[id]` (dictionary-driven form), `/review`, `/export`, `/summary`, `/admin`, `/login`; `actions.ts` server actions; `api/export/route.ts` zipped export. |
-| `scripts/` | `check-dictionary.ts`, `seed.ts`, `verify-export.ts`, `test-rules.ts`, `lib.ts`. Node 24 runs them via native TS type-stripping. |
+| `scripts/` | `check-dictionary.ts`, `seed.ts`, `verify-export.ts`, `test-rules.ts`, `recalc-summary.ts`, `lib.ts`. Node 24 runs them via native TS type-stripping. |
 
 ## Commands
 
@@ -39,6 +39,8 @@ npm run check:dictionary   # dictionary integrity + identifier boundary
 npm run test:rules        # backend permission tests (UPDATE locks, workflow)
 npm run verify:export     # builds export via the real code path, verifies
                           # counts + sha256 manifest into exports/<ts>/
+npm run verify:summary    # recomputes the five summary measures from the
+                          # exported CSVs; asserts agreement with the page
 
 # frontend
 npm run dev               # http://localhost:3000
@@ -79,3 +81,6 @@ enforces the boundary.
   `episodes.csv` and twice in `rehab_stays.csv`; all exported columns have
   dictionary entries; manifest SHA-256s match.
 - Export endpoint: anonymous → redirect to login; `data_entry` role → 403.
+- `verify:summary` — all five Phase 4 measures recomputed independently from
+  `episodes.csv`/`rehab_stays.csv`/`follow_ups.csv` agree with the summary
+  page's computation (`lib/measures.ts`).

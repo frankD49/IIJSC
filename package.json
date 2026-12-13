@@ -12,7 +12,8 @@
     "seed": "node scripts/seed.ts",
     "check:dictionary": "node scripts/check-dictionary.ts",
     "verify:export": "node scripts/verify-export.ts",
-    "test:rules": "node scripts/test-rules.ts"
+    "test:rules": "node scripts/test-rules.ts",
+    "verify:summary": "node scripts/recalc-summary.ts"
   },
   "dependencies": {
     "jszip": "^3.10.2",
