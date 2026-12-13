@@ -94,7 +94,7 @@ export function computeMeasures(input: {
     : null;
 
   // 5. follow-up completion per milestone (due = due_date <= today)
-  const fupByMilestone = [30, 90, 180].map((m) => {
+  const fupByMilestone = [30, 90, 180, 270, 360].map((m) => {
     const rows = followUps.filter(
       (f) => Number(f.milestone) === m && f.due_date && String(f.due_date).slice(0, 10) <= today,
     );

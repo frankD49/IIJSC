@@ -69,6 +69,22 @@ approval rule, row counts, SHA-256 per file). Missing-data codes `UNK/ND/NP/NA`
 are preserved. No direct identifiers exist in the schema — `check-dictionary`
 enforces the boundary.
 
+## Field provenance
+
+The dictionary is aligned to three protocols (each field's definition names its
+source). **SSNAP** (UK Sentinel Stroke National Audit): in-hospital onset,
+arrival mode, first ward type, stroke-unit admission/arrival, onset during
+sleep, swallow screen, comorbidity set. **Get With The Guidelines–Stroke**
+(AHA/ASA): first-NIHSS timestamp and precision, thrombolysis-not-given reason,
+discharge antithrombotic/statin, pre-stroke and discharge mRS handling.
+**SIREN** (Stroke Investigative Research and Educational Network, West Africa):
+ethnicity, education, heart failure, dyslipidaemia, CKD, HIV, sickle cell,
+alcohol, lifestyle/psychosocial factors (INTERSTROKE-derived), family history,
+hypertension treatment status, admission BP, OCSP clinical classification,
+TOAST ischaemic aetiology, SMASH-U haemorrhage aetiology, ECG/echo/carotid
+workup. No new field is essential-at-submit — that list stays deliberately
+short pending protocol sign-off.
+
 ## Acceptance status (synthetic cohort)
 
 - `check:dictionary` — 50 fields, all checks pass.

@@ -5,6 +5,8 @@ const MILESTONES = [
   { milestone: 30, minus: 7, plus: 7 },
   { milestone: 90, minus: 14, plus: 30 },
   { milestone: 180, minus: 30, plus: 30 },
+  { milestone: 270, minus: 30, plus: 30 },
+  { milestone: 360, minus: 30, plus: 30 },
 ];
 const DAY = 86400000;
 const AUDIT_SKIP = new Set(["id", "collectionId", "collectionName", "created", "updated", "expand"]);

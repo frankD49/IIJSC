@@ -97,7 +97,7 @@ function csvMeasures(episodes: Row[], stays: Row[], followUps: Row[], today: str
     : null;
 
   // 5. follow-up completion per milestone — due = due_date <= today.
-  const fupByMilestone = [30, 90, 180].map((m): FollowUpRow => {
+  const fupByMilestone = [30, 90, 180, 270, 360].map((m): FollowUpRow => {
     const rows = followUps.filter(
       (f) => Number(f.milestone) === m && DT.test(f.due_date) && f.due_date.slice(0, 10) <= today,
     );

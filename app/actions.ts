@@ -7,10 +7,10 @@ import { formFields } from "@/lib/dictionary";
 
 type Row = Record<string, any>;
 
-const EVENT_KEYS = [
-  ...formFields("event").map((f) => f.key),
-  ...formFields("event").map((f) => `${f.key}_missing`),
-];
+// "event" and "risk" forms both persist on the stroke_episodes record.
+const EVENT_KEYS = ["event", "risk"].flatMap((form) =>
+  formFields(form).flatMap((f) => [f.key, `${f.key}_missing`]),
+);
 const ACUTE_KEYS = [
   ...formFields("acute").map((f) => f.key),
   ...formFields("acute").map((f) => `${f.key}_missing`),

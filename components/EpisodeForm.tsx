@@ -210,6 +210,7 @@ export default function EpisodeForm({
     setFupRows((rows) => rows.map((r) => (r.milestone === milestone ? { ...r, [k]: v } : r)));
 
   const eventFields = useMemo(() => dict.filter((f) => f.form === "event"), [dict]);
+  const riskFields = useMemo(() => dict.filter((f) => f.form === "risk"), [dict]);
   const acuteFields = useMemo(() => dict.filter((f) => f.form === "acute"), [dict]);
   const rehabFields = useMemo(() => dict.filter((f) => f.form === "rehab"), [dict]);
   const fupFields = useMemo(() => dict.filter((f) => f.form === "follow_up"), [dict]);
@@ -283,6 +284,7 @@ export default function EpisodeForm({
       </div>
 
       <Section title="Stroke event" fields={eventFields} values={ep} set={set("ep")} readOnly={readOnly} />
+      <Section title="Risk factors & characterisation (SIREN)" fields={riskFields} values={ep} set={set("ep")} readOnly={readOnly} />
       <Section title="Acute outcome" fields={acuteFields} values={out} set={set("out")} readOnly={readOnly} />
 
       <section className="border rounded-lg p-4">
@@ -398,4 +400,4 @@ export default function EpisodeForm({
   );
 }
 
-const MILESTONE_ORDER = [30, 90, 180];
+const MILESTONE_ORDER = [30, 90, 180, 270, 360];

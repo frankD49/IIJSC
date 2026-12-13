@@ -18,6 +18,16 @@ imaging_datetime,event,episodes,Imaging acquisition date and time,"Date and time
 imaging_datetime_precision,event,episodes,Imaging time precision,"Whether the imaging time is exact, estimated, date-only or unknown",precision,exact|estimated|date_only|unknown,,staff,always,no,,imaging_status=performed,
 nihss_initial,event,episodes,Initial NIHSS,"National Institutes of Health Stroke Scale score at first assessment; 0 is a valid score",integer,,,staff,at_submit,yes,UNK|ND|NP,,range:0-42
 pre_stroke_mrs,event,episodes,Pre-stroke mRS,"Modified Rankin Scale score before this stroke; 0 is a valid score",integer,,,staff,at_submit,yes,UNK|ND,,range:0-6
+inpatient_at_onset,event,episodes,In-hospital stroke onset,"Whether the participant was already an inpatient at the time of stroke onset (SSNAP 1.10)",coded,yes|no|UNK|ND,,staff,always,no,UNK|ND,,
+arrival_mode,event,episodes,Mode of arrival,"How the participant arrived at the hospital (SSNAP 1.12 ambulance question adapted for local transport)",coded,ambulance|private_vehicle|public_transport|walked|other|UNK|ND,,staff,always,no,UNK|ND,,
+onset_during_sleep,event,episodes,Onset during sleep,"Whether onset occurred during sleep / symptoms present on waking (SSNAP 'stroke during sleep' qualifier)",coded,yes|no|UNK|ND,,staff,always,no,UNK|ND,,
+first_ward_type,event,episodes,First ward type,"Type of the first ward admitted to at the hospital (SSNAP 1.14, ward names adapted)",coded,emergency_observation|medical_ward|stroke_unit|icu_hdu|other|UNK|ND,,staff,always,no,UNK|ND,,
+stroke_unit_admission,event,episodes,Admitted to stroke unit,"Whether the participant was admitted to a dedicated stroke unit at any point (SSNAP 1.15)",coded,yes|no|UNK|ND,,staff,always,no,UNK|ND,,
+stroke_unit_arrival_datetime,event,episodes,Stroke unit arrival date and time,"Date and time the participant first arrived on the stroke unit (SSNAP 1.15)",datetime,,,staff,always,no,,stroke_unit_admission=yes,
+stroke_unit_arrival_precision,event,episodes,Stroke unit arrival precision,"Whether the stroke unit arrival time is exact, estimated, date-only or unknown",precision,exact|estimated|date_only|unknown,,staff,always,no,,stroke_unit_admission=yes,
+nihss_first_datetime,event,episodes,First NIHSS date and time,"Date and time the initial NIHSS was performed (GWTG: first NIHSS before reperfusion or within 48h of arrival)",datetime,,,staff,always,no,,,
+nihss_first_precision,event,episodes,First NIHSS time precision,"Whether the first NIHSS time is exact, estimated, date-only or unknown",precision,exact|estimated|date_only|unknown,,staff,always,no,,,
+imaging_modality,event,episodes,Brain imaging modality,"Brain imaging modality used for this episode (SIREN requires CT or MRI for all cases)",coded,ct|mri|ct_and_mri|other|UNK,,staff,always,no,UNK,imaging_status=performed,
 thrombolysis,acute,episodes,Thrombolysis,"Whether intravenous thrombolysis was given, where applicable",coded,yes|no|NP|NA,,staff,always,no,NP|NA,,
 thrombectomy,acute,episodes,Thrombectomy,"Whether mechanical thrombectomy was performed, where applicable",coded,yes|no|NP|NA,,staff,always,no,NP|NA,,cross:thrombectomy_requires_imaging
 complications,acute,episodes,Acute complications,"Complications during the acute admission; multiple allowed",multi_coded,pneumonia|uti|pressure_injury|dvt_pe|malignant_infarction|haemorrhagic_transformation|other|none,,staff,always,no,,,
@@ -25,10 +35,34 @@ acute_discharge_date,acute,episodes,Acute discharge date,"Date of discharge or d
 discharge_disposition,acute,episodes,Acute discharge disposition,"Where the participant went at acute discharge",coded,home|inpatient_rehab|transfer_other_facility|died_in_hospital|left_ama|UNK,,staff,at_submit,yes,UNK,,
 vital_status_discharge,acute,episodes,Vital status at discharge,"Whether the participant was alive at acute discharge",coded,alive|deceased|UNK,,staff,at_submit,yes,UNK,,cross:disposition_vital_consistent
 discharge_mrs,acute,episodes,Discharge mRS,"Modified Rankin Scale at acute discharge; 0 is valid; 6 means deceased",integer,,,staff,at_submit,yes,UNK|ND,,range:0-6;cross:mrs6_means_deceased
+swallow_screen,acute,episodes,Swallow screen,"Whether a swallow screen was performed before oral intake (SSNAP process measure)",coded,yes|no|NP|UNK|ND,,staff,always,no,NP|UNK|ND,,
+thrombolysis_not_given_reason,acute,episodes,Reason no thrombolysis,"Main reason thrombolysis was not given (SSNAP/GWTG reason-not-treated); service_unavailable covers resource gaps",coded,outside_time_window|contraindicated|mild_or_improving|patient_declined|service_unavailable|other|UNK|NA,,staff,always,no,UNK|NA,thrombolysis=no,
+discharge_antithrombotic,acute,episodes,Antithrombotic at discharge,"Antithrombotic therapy prescribed at acute discharge (GWTG discharge measure)",coded,none|antiplatelet|anticoagulant|antiplatelet_and_anticoagulant|contraindicated|UNK|ND,,staff,always,no,UNK|ND,,
+discharge_statin,acute,episodes,Statin at discharge,"Whether statin therapy was prescribed at acute discharge (GWTG discharge measure)",coded,yes|no|contraindicated|UNK|ND,,staff,always,no,UNK|ND,,
 hypertension,event,episodes,Hypertension,"Documented history of hypertension",coded,yes|no|UNK|ND,,staff,always,no,UNK|ND,,
 diabetes,event,episodes,Diabetes,"Documented history of diabetes mellitus",coded,yes|no|UNK|ND,,staff,always,no,UNK|ND,,
 atrial_fibrillation,event,episodes,Atrial fibrillation,"Documented atrial fibrillation",coded,yes|no|UNK|ND,,staff,always,no,UNK|ND,,
 smoking_status,event,episodes,Smoking status,"Smoking history as documented",coded,never|former|current|UNK|ND,,staff,always,no,UNK|ND,,
+ethnicity,risk,episodes,Ethnicity,"Self-reported ethnic group (SIREN: ethnicity of the subject)",coded,akan|ewe|ga_adangbe|mole_dagbani|gurma|grusi|mande|yoruba|igbo|hausa_fulani|other|UNK|ND,,staff,always,no,UNK|ND,,
+education_level,risk,episodes,Education level,"Highest completed education level (SIREN socioeconomic factor)",coded,none|primary|secondary|tertiary|UNK|ND,,staff,always,no,UNK|ND,,
+heart_failure,risk,episodes,Heart failure,"Documented history of congestive heart failure (SSNAP 2.1.1a / SIREN cardiac disease)",coded,yes|no|UNK|ND,,staff,always,no,UNK|ND,,
+dyslipidaemia,risk,episodes,Dyslipidaemia,"Documented history of dyslipidaemia/hypercholesterolaemia (SIREN medical history)",coded,yes|no|UNK|ND,,staff,always,no,UNK|ND,,
+chronic_kidney_disease,risk,episodes,Chronic kidney disease,"Documented history of chronic kidney disease",coded,yes|no|UNK|ND,,staff,always,no,UNK|ND,,
+hiv_status,risk,episodes,HIV status,"HIV status as documented (SIREN infections); regionally relevant stroke risk factor",coded,positive|negative|UNK|ND,,staff,always,no,UNK|ND,,
+sickle_cell_disease,risk,episodes,Sickle cell disease,"Documented sickle cell disease (HbSS/HbSC); regional stroke risk factor",coded,yes|no|UNK|ND,,staff,always,no,UNK|ND,,
+alcohol_use,risk,episodes,Alcohol use,"Alcohol use history (SIREN/INTERSTROKE)",coded,never|former|current|UNK|ND,,staff,always,no,UNK|ND,,
+lifestyle_risk_factors,risk,episodes,Lifestyle risk factors,"Documented lifestyle risk factors (SIREN/INTERSTROKE personal factors); multiple allowed",multi_coded,low_vegetable_diet|high_red_meat_diet|added_salt|sedentary_lifestyle|substance_abuse|herbal_medication|none,,staff,always,no,,,
+psychosocial_factors,risk,episodes,Psychosocial factors,"Documented psychosocial factors (SIREN: stress, depression, life events); multiple allowed",multi_coded,chronic_stress|depression|recent_major_life_event|none,,staff,always,no,,,
+family_history_stroke,risk,episodes,Family history of stroke,"Stroke in a first-degree relative (SIREN medical history)",coded,yes|no|UNK|ND,,staff,always,no,UNK|ND,,
+hypertension_treatment,risk,episodes,Hypertension treatment,"Antihypertensive treatment status at onset; resistant = 3+ agents incl. diuretic (SIREN awareness/treatment/control)",coded,not_on_treatment|on_treatment|resistant|UNK|ND,,staff,always,no,UNK|ND,hypertension=yes,
+admission_sbp,risk,episodes,Systolic BP at admission,"First documented systolic blood pressure after arrival (SIREN physical measurement)",integer,,mmHg,staff,always,no,UNK|ND,,range:50-300
+admission_dbp,risk,episodes,Diastolic BP at admission,"First documented diastolic blood pressure after arrival (SIREN physical measurement)",integer,,mmHg,staff,always,no,UNK|ND,,range:20-200
+ocsp_classification,risk,episodes,OCSP classification,"Oxford Community Stroke Project clinical classification for ischaemic stroke (SIREN stroke typing)",coded,TACI|PACI|LACI|POCI|UNK|ND,,staff,always,no,UNK|ND,final_stroke_type=ischaemic,
+ischemic_etiology,risk,episodes,Ischaemic stroke aetiology,"Presumed aetiology by TOAST categories for ischaemic stroke (SIREN subtyping)",coded,large_artery_atherosclerosis|cardioembolism|small_vessel_occlusion|other_determined|undetermined|NP|UNK,,staff,always,no,NP|UNK,final_stroke_type=ischaemic,
+ich_etiology,risk,episodes,Haemorrhagic stroke aetiology,"Presumed aetiology by SMASH-U categories for intracerebral haemorrhage (SIREN subtyping)",coded,structural_lesion|medication_related|amyloid_angiopathy|systemic_disease|hypertension|undetermined|NP|UNK,,staff,always,no,NP|UNK,final_stroke_type=intracerebral_haemorrhage,
+ecg_performed,risk,episodes,ECG performed,"Whether a 12-lead ECG was performed for this episode (SIREN requires ECG for all cases)",coded,yes|no|NP|UNK,,staff,always,no,NP|UNK,,
+echocardiography_status,risk,episodes,Echocardiography,"Whether echocardiography was performed; indicated for suspected cardioembolic stroke (SIREN)",coded,performed|NP|UNK,,staff,always,no,UNK,,
+carotid_imaging_status,risk,episodes,Carotid imaging,"Whether carotid imaging (Doppler/CTA/MRA) was performed; indicated for anterior-circulation ischaemic stroke (SIREN)",coded,performed|NP|UNK,,staff,always,no,UNK,,
 rehab_referral_date,rehab,rehab_stays,Rehabilitation referral date,"Date of referral to inpatient rehabilitation where documented",date,,,staff,always,no,ND,,cross:rehab_order
 rehab_admission_date,rehab,rehab_stays,Rehabilitation admission date,"Date of admission to the rehabilitation stay",date,,,staff,at_submit,yes,,,cross:rehab_order
 rehab_discharge_date,rehab,rehab_stays,Rehabilitation discharge date,"Date of discharge from the rehabilitation stay",date,,,staff,at_submit,yes,,,cross:rehab_order
@@ -37,7 +71,7 @@ adl_instrument_version,rehab,rehab_stays,ADL instrument version,"Version of the 
 adl_admission_score,rehab,rehab_stays,ADL score at admission,"ADL score at rehabilitation admission on the stated instrument",decimal,,,staff,at_submit,yes,UNK|ND|NP,,
 adl_discharge_score,rehab,rehab_stays,ADL score at discharge,"ADL score at rehabilitation discharge on the same instrument and version",decimal,,,staff,at_submit,yes,UNK|ND|NP,,
 rehab_discharge_destination,rehab,rehab_stays,Rehabilitation discharge destination,"Where the participant went at rehabilitation discharge",coded,home|acute_ward|other_facility|died|ongoing|UNK,,staff,at_submit,yes,UNK,,
-milestone,follow_up,follow_ups,Follow-up milestone,"Scheduled follow-up milestone in days from the anchor",integer,30|90|180,days,system,system,yes,,,
+milestone,follow_up,follow_ups,Follow-up milestone,"Scheduled follow-up milestone in days from the anchor (SIREN schedule: months 1, 3, 6, 9, 12)",integer,30|90|180|270|360,days,system,system,yes,,,
 anchor_used,follow_up,follow_ups,Follow-up anchor,"Which date anchored this follow-up schedule (onset or arrival fallback)",coded,last_known_well|arrival|none,,system,system,yes,,,
 due_date,follow_up,follow_ups,Follow-up due date,"Scheduled due date computed from the anchor",date,,,system,system,yes,,,
 window_start,follow_up,follow_ups,Window start,"Earliest acceptable assessment date for this milestone",date,,,system,system,yes,,,

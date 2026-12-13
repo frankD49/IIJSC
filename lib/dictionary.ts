@@ -22,7 +22,7 @@ export interface Field {
   validation: string[]; // e.g. ["range:0-42", "cross:rehab_order"]
 }
 
-export const DICTIONARY_VERSION = "1.0.0";
+export const DICTIONARY_VERSION = "1.1.0";
 export const DICTIONARY_EFFECTIVE_DATE = "2026-12-13";
 
 let cache: Field[] | null = null;

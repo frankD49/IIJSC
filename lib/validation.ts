@@ -103,8 +103,8 @@ export function validateSubmission(
 
   const merged: Row = { ...episode, ...(outcome ?? {}) };
 
-  // Event-form essentials always apply.
-  for (const f of formFields("event")) {
+  // Event + risk-form essentials always apply (both live on the episode row).
+  for (const f of formFields("event").concat(formFields("risk"))) {
     errors.push(...essentialErrors(f, episode, true));
     warnings.push(...hiddenConflict(f, episode, merged));
   }
@@ -117,9 +117,9 @@ export function validateSubmission(
     warnings.push(...hiddenConflict(f, outcome, merged));
   }
 
-  // Range checks on event + acute fields.
-  for (const f of dict.filter((f) => ["event", "acute"].includes(f.form))) {
-    const src = f.form === "event" ? episode : outcome;
+  // Range checks on event + risk + acute fields.
+  for (const f of dict.filter((f) => ["event", "risk", "acute"].includes(f.form))) {
+    const src = f.form === "acute" ? outcome : episode;
     const { value } = fieldValue(f, src);
     const range = f.validation.find((v) => v.startsWith("range:"));
     if (range && !isBlank(value)) {

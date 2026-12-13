@@ -57,9 +57,27 @@ async function main() {
     imaging_datetime: ts(45, 11, 15), imaging_datetime_precision: "exact",
     nihss_initial: "9", pre_stroke_mrs: "0",
     hypertension: "yes", diabetes: "no", atrial_fibrillation: "no", smoking_status: "former",
+    // SSNAP/GWTG pathway fields
+    inpatient_at_onset: "no", arrival_mode: "ambulance", onset_during_sleep: "no",
+    first_ward_type: "stroke_unit", stroke_unit_admission: "yes",
+    stroke_unit_arrival_datetime: ts(45, 12), stroke_unit_arrival_precision: "estimated",
+    nihss_first_datetime: ts(45, 10, 45), nihss_first_precision: "exact",
+    imaging_modality: "ct",
+    // SIREN risk factors + characterisation
+    ethnicity: "akan", education_level: "secondary", heart_failure: "no",
+    dyslipidaemia: "yes", chronic_kidney_disease: "no", hiv_status: "negative",
+    sickle_cell_disease: "no", alcohol_use: "former",
+    lifestyle_risk_factors: ["added_salt", "sedentary_lifestyle"],
+    psychosocial_factors: ["chronic_stress"], family_history_stroke: "yes",
+    hypertension_treatment: "on_treatment",
+    admission_sbp: "168", admission_dbp: "95",
+    ocsp_classification: "PACI", ischemic_etiology: "small_vessel_occlusion",
+    ecg_performed: "yes", echocardiography_status: "NP", carotid_imaging_status: "performed",
   });
   await pb.collection("acute_outcomes").create({
     episode: e1.id, thrombolysis: "no", thrombectomy: "no",
+    thrombolysis_not_given_reason: "outside_time_window",
+    swallow_screen: "yes", discharge_antithrombotic: "antiplatelet", discharge_statin: "yes",
     complications: ["pneumonia"], acute_discharge_date: d(38),
     discharge_disposition: "inpatient_rehab", vital_status_discharge: "alive", discharge_mrs: "3",
   });
@@ -87,6 +105,9 @@ async function main() {
     imaging_datetime: ts(10, 15), imaging_datetime_precision: "estimated",
     nihss_initial_missing: "ND", // undocumented, NOT zero
     pre_stroke_mrs: "0",
+    // ICH subtyping (SMASH-U) + partial risk factors
+    ich_etiology: "hypertension", hypertension: "yes", hypertension_treatment: "not_on_treatment",
+    ethnicity: "ewe", admission_sbp: "210", admission_dbp: "118", ecg_performed: "yes",
   });
 
   // 3. unknown onset time — follow-ups anchor to arrival instead
@@ -100,10 +121,16 @@ async function main() {
     final_stroke_type: "ischaemic", imaging_status: "performed",
     imaging_datetime: ts(50, 10), imaging_datetime_precision: "estimated",
     nihss_initial: "6", pre_stroke_mrs: "1",
+    onset_during_sleep: "yes", // unknown-onset case woke with symptoms
+    ocsp_classification: "POCI", ischemic_etiology: "undetermined",
+    ethnicity: "ga_adangbe", smoking_status: "current", alcohol_use: "current",
+    admission_sbp: "172", admission_dbp: "98", ecg_performed: "yes",
+    carotid_imaging_status: "performed",
   });
   await pb.collection("acute_outcomes").create({
     episode: e3.id, acute_discharge_date: d(42),
     discharge_disposition: "home", vital_status_discharge: "alive", discharge_mrs: "2",
+    discharge_antithrombotic: "antiplatelet", discharge_statin: "yes", swallow_screen: "yes",
   });
   await approve(e3.id);
 
