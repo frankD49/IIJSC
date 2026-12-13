@@ -35,7 +35,7 @@ export const CROSS_RULES: Record<
       ? [{ field: "vital_status_discharge", message: "Disposition is died in hospital but vital status is not deceased" }]
       : [],
   mrs6_means_deceased: ({ outcome }) =>
-    outcome?.discharge_mrs === 6 && outcome?.vital_status_discharge !== "deceased"
+    Number(outcome?.discharge_mrs) === 6 && outcome?.vital_status_discharge !== "deceased"
       ? [{ field: "discharge_mrs", message: "mRS 6 requires vital status deceased" }]
       : [],
   rehab_order: ({ stay }) => {
@@ -54,7 +54,7 @@ export const CROSS_RULES: Record<
       : [];
   },
   fu_mrs6_means_deceased: ({ followUp }) =>
-    followUp?.fu_mrs === 6 && followUp?.fu_vital_status !== "deceased"
+    Number(followUp?.fu_mrs) === 6 && followUp?.fu_vital_status !== "deceased"
       ? [{ field: "fu_mrs", message: "mRS 6 requires vital status deceased" }]
       : [],
 };
@@ -124,7 +124,8 @@ export function validateSubmission(
     const range = f.validation.find((v) => v.startsWith("range:"));
     if (range && !isBlank(value)) {
       const [min, max] = range.slice(6).split("-").map(Number);
-      if (value < min || value > max) {
+      const n = Number(value);
+      if (Number.isNaN(n) || n < min || n > max) {
         errors.push({ field: f.key, message: `${f.label} must be between ${min} and ${max}` });
       }
     }

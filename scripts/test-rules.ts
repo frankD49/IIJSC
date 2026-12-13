@@ -28,13 +28,13 @@ async function main() {
 
   console.log("data-entry role cannot UPDATE locked records (backend level):");
   await expectReject("update approved episode", () =>
-    entrant.collection("stroke_episodes").update(approved.id, { age_at_stroke: 50 }));
+    entrant.collection("stroke_episodes").update(approved.id, { age_at_stroke: "50" }));
   await expectReject("update submitted episode", () =>
-    entrant.collection("stroke_episodes").update(submitted.id, { age_at_stroke: 50 }));
+    entrant.collection("stroke_episodes").update(submitted.id, { age_at_stroke: "50" }));
 
   // verify the fields were not actually changed
   const after = await admin.collection("stroke_episodes").getOne(approved.id);
-  assert(after.age_at_stroke !== 50, "approved record unchanged after rejected update");
+  assert(after.age_at_stroke !== "50", "approved record unchanged after rejected update");
 
   console.log("other invariants:");
   await expectReject("data-entry flipping status directly", () =>
@@ -42,7 +42,7 @@ async function main() {
   await expectReject("data-entry calling review endpoint", () =>
     entrant.send("/api/registry/review", { method: "POST", body: { episode: submitted.id, action: "approve" } }));
   await expectReject("reviewer editing episode fields", () =>
-    reviewer.collection("stroke_episodes").update(draft.id, { age_at_stroke: 30 }));
+    reviewer.collection("stroke_episodes").update(draft.id, { age_at_stroke: "30" }));
   await expectReject("non-export user writing export_events", () =>
     entrant.collection("export_events").create({ dataset_version: "x" }));
   // A failing listRule returns 200 + empty list (not 403) in PocketBase —
@@ -54,9 +54,9 @@ async function main() {
   console.log("  ok: anonymous listing episodes returns empty set");
 
   // positive paths: entrant edits own draft; workflow endpoints work
-  await entrant.collection("stroke_episodes").update(draft.id, { age_at_stroke: 40 });
+  await entrant.collection("stroke_episodes").update(draft.id, { age_at_stroke: "40" });
   const edited = await admin.collection("stroke_episodes").getOne(draft.id);
-  assert(edited.age_at_stroke === 40, "data-entry can update a draft");
+  assert(edited.age_at_stroke === "40", "data-entry can update a draft");
   await entrant.send("/api/registry/submit", { method: "POST", body: { episode: draft.id } });
   assert((await admin.collection("stroke_episodes").getOne(draft.id)).status === "submitted", "submit endpoint moves draft -> submitted");
   await reviewer.send("/api/registry/review", { method: "POST", body: { episode: draft.id, action: "approve" } });

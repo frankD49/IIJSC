@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { lookupParticipant, createParticipant, listParticipantEpisodes, createEpisode } from "@/app/actions";
 
@@ -15,12 +15,15 @@ export default function NewCasePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const requestId = useRef<string | null>(null);
+
   async function search(e?: React.FormEvent) {
     e?.preventDefault();
     setBusy(true);
     setError(null);
     const p = await lookupParticipant(code);
     setParticipant(p);
+    requestId.current = null;
     setSearched(true);
     setEpisodes(p ? await listParticipantEpisodes(p.id) : []);
     setBusy(false);
@@ -28,19 +31,28 @@ export default function NewCasePage() {
 
   async function createNew() {
     setBusy(true);
-    const p = await createParticipant();
-    setParticipant(p);
-    setEpisodes([]);
-    setCode(p.participant_code);
-    setBusy(false);
+    setError(null);
+    try {
+      const p = await createParticipant();
+      setParticipant(p);
+      requestId.current = null;
+      setEpisodes([]);
+      setCode(p.participant_code);
+    } catch (e: any) {
+      setError(e?.message ?? String(e));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function addEpisode() {
     setBusy(true);
     setError(null);
     try {
-      // client-generated idempotency key makes this safe to retry
-      const { id } = await createEpisode(participant.id, crypto.randomUUID());
+      // stable per-attempt idempotency key: retries/double-clicks collapse
+      // into one record server-side instead of minting new keys
+      requestId.current ??= crypto.randomUUID();
+      const { id } = await createEpisode(participant.id, requestId.current);
       router.push(`/episodes/${id}`);
     } catch (e: any) {
       setError(e?.message ?? String(e));

@@ -28,6 +28,14 @@ const FUP_KEYS = [
 const pick = (obj: Row, keys: string[]) => {
   const out: Row = {};
   for (const k of keys) if (k in obj) out[k] = obj[k] === "" ? null : obj[k];
+  // A missing-data reason and a value are mutually exclusive: an explicit
+  // missing code clears any stale value left in form state.
+  for (const k of keys) {
+    if (k.endsWith("_missing") && out[k]) {
+      const base = k.slice(0, -"_missing".length);
+      if (base in out) out[base] = null;
+    }
+  }
   return out;
 };
 

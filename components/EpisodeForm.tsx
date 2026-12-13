@@ -14,8 +14,14 @@ const toInput = (v: any, type: string) => {
   if (type === "date") return s.slice(0, 10);
   return s;
 };
-const fromInput = (v: string, type: string) =>
-  v ? (type === "datetime" ? v.replace("T", " ") : v) : null;
+// datetime-local yields "YYYY-MM-DDTHH:MM"; PocketBase silently drops values
+// without seconds, so normalise to "YYYY-MM-DD HH:MM:SS".
+const fromInput = (v: string, type: string) => {
+  if (!v) return null;
+  if (type !== "datetime") return v;
+  const s = v.replace("T", " ");
+  return s.length === 16 ? s + ":00" : s;
+};
 
 function FieldInput({
   f,
@@ -77,7 +83,7 @@ function FieldInput({
         className="w-full border rounded px-2 py-1.5 disabled:bg-gray-50"
         value={values[f.key] ?? ""}
         disabled={disabled}
-        onChange={(e) => set(f.key, e.target.value === "" ? null : Number(e.target.value))}
+        onChange={(e) => set(f.key, e.target.value === "" ? null : e.target.value)}
       />
     );
   } else if (f.type === "date" || f.type === "datetime") {

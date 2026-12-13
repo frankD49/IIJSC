@@ -70,10 +70,10 @@ export default async function SummaryPage() {
   // 4. rehab functional change (paired scores, same stay, same instrument+version)
   const discharged = stays.filter((s: any) => s.rehab_discharge_date);
   const paired = discharged.filter(
-    (s: any) => s.adl_admission_score != null && s.adl_discharge_score != null && s.adl_instrument && s.adl_instrument_version,
+    (s: any) => String(s.adl_admission_score ?? "") !== "" && String(s.adl_discharge_score ?? "") !== "" && s.adl_instrument && s.adl_instrument_version,
   );
   const meanChange = paired.length
-    ? paired.reduce((a: number, s: any) => a + (s.adl_discharge_score - s.adl_admission_score), 0) / paired.length
+    ? paired.reduce((a: number, s: any) => a + (Number(s.adl_discharge_score) - Number(s.adl_admission_score)), 0) / paired.length
     : null;
 
   // 5. follow-up completion per milestone (due = due_date <= today)

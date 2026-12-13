@@ -20,6 +20,11 @@ const sel = (name, values, required = false) => ({
   name, type: "select", required, maxSelect: 1, values,
 });
 const num = (name, extra = {}) => ({ name, type: "number", ...extra });
+// Clinical scores are nullable text: PocketBase coerces unset number fields to
+// 0 in storage, so a real zero and a never-entered score are indistinguishable.
+// Text keeps "" vs "0" distinct; the pattern blocks non-numeric input and
+// app-side validation enforces ranges.
+const score = (name) => ({ name, type: "text", pattern: "^[0-9]{1,3}(\\.[0-9]+)?$" });
 const txt = (name, extra = {}) => ({ name, type: "text", ...extra });
 const dt = (name) => ({ name, type: "date" });
 const rel = (name, collectionId, required = true, cascadeDelete = true) => ({
@@ -82,7 +87,7 @@ migrate((app) => {
       txt("client_request_id"),
       sel("episode_type", ["acute", "rehab_referral"]),
       sel("ascertainment_source", ["ward_admission", "emergency", "outpatient", "referral_external", "other", "UNK"]),
-      num("age_at_stroke", { min: 0, max: 120, onlyInt: true }),
+      score("age_at_stroke"),
       missingSel("age_at_stroke_missing"),
       sel("sex", ["male", "female", "UNK", "ND"]),
       sel("first_or_recurrent", ["first", "recurrent", "UNK"]),
@@ -93,8 +98,8 @@ migrate((app) => {
       sel("final_stroke_type", ["ischaemic", "intracerebral_haemorrhage", "subarachnoid_haemorrhage", "undetermined"]),
       sel("imaging_status", ["performed", "NP", "UNK"]),
       dt("imaging_datetime"), precisionSel("imaging_datetime_precision"),
-      num("nihss_initial", { min: 0, max: 42, onlyInt: true }), missingSel("nihss_initial_missing"),
-      num("pre_stroke_mrs", { min: 0, max: 6, onlyInt: true }), missingSel("pre_stroke_mrs_missing"),
+      score("nihss_initial"), missingSel("nihss_initial_missing"),
+      score("pre_stroke_mrs"), missingSel("pre_stroke_mrs_missing"),
       sel("hypertension", ["yes", "no", "UNK", "ND"]),
       sel("diabetes", ["yes", "no", "UNK", "ND"]),
       sel("atrial_fibrillation", ["yes", "no", "UNK", "ND"]),
@@ -129,7 +134,7 @@ migrate((app) => {
       dt("acute_discharge_date"), missingSel("acute_discharge_date_missing"),
       sel("discharge_disposition", ["home", "inpatient_rehab", "transfer_other_facility", "died_in_hospital", "left_ama", "UNK"]),
       sel("vital_status_discharge", ["alive", "deceased", "UNK"]),
-      num("discharge_mrs", { min: 0, max: 6, onlyInt: true }), missingSel("discharge_mrs_missing"),
+      score("discharge_mrs"), missingSel("discharge_mrs_missing"),
     ],
     listRule: AUTHED, viewRule: AUTHED,
     createRule: `${ENTRY} && ${PARENT_EDITABLE}`,
@@ -147,8 +152,8 @@ migrate((app) => {
       dt("rehab_referral_date"), dt("rehab_admission_date"), dt("rehab_discharge_date"),
       sel("adl_instrument", ["barthel", "fim", "other"]),
       txt("adl_instrument_version"),
-      num("adl_admission_score"), missingSel("adl_admission_score_missing"),
-      num("adl_discharge_score"), missingSel("adl_discharge_score_missing"),
+      score("adl_admission_score"), missingSel("adl_admission_score_missing"),
+      score("adl_discharge_score"), missingSel("adl_discharge_score_missing"),
       sel("rehab_discharge_destination", ["home", "acute_ward", "other_facility", "died", "ongoing", "UNK"]),
     ],
     listRule: AUTHED, viewRule: AUTHED,
@@ -171,7 +176,7 @@ migrate((app) => {
       sel("contact_outcome", ["completed", "unreachable", "declined", "NA"]),
       sel("respondent", ["patient", "proxy", "clinical_record", "NA"]),
       sel("fu_vital_status", ["alive", "deceased", "UNK"]),
-      num("fu_mrs", { min: 0, max: 6, onlyInt: true }), missingSel("fu_mrs_missing"),
+      score("fu_mrs"), missingSel("fu_mrs_missing"),
       sel("fu_recurrent_stroke", ["yes", "no", "UNK"]),
       sel("fu_readmission", ["yes", "no", "UNK"]),
     ],

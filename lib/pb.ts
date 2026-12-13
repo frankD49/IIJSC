@@ -8,6 +8,10 @@ export { PB_URL };
 export async function serverClient() {
   const cookieStore = await cookies();
   const pb = new PocketBase(PB_URL);
+  // Auto-cancel keys on method+path (query excluded): parallel queries to the
+  // same collection (e.g. the review queue's per-episode fetches) would kill
+  // each other. Each request gets its own client, so cancellation buys nothing.
+  pb.autoCancellation(false);
   pb.authStore.loadFromCookie(`pb_auth=${cookieStore.get("pb_auth")?.value ?? ""}`);
   try {
     if (pb.authStore.isValid) await pb.collection("users").authRefresh();

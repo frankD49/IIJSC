@@ -23,6 +23,10 @@ export interface BuiltExport {
 type Row = Record<string, any>;
 
 function cell(f: { key: string; type: string }, row: Row): string {
+  // An explicit missing-data code wins: PocketBase coerces unset numbers to 0,
+  // so the _missing column is the only reliable "no value" signal.
+  const mk = row[missingKey(f.key)];
+  if (mk) return String(mk);
   const v = row[f.key];
   if (Array.isArray(v)) return v.join("|");
   if (v !== null && v !== undefined && v !== "") {
@@ -30,7 +34,7 @@ function cell(f: { key: string; type: string }, row: Row): string {
     if (f.type === "date") return String(v).slice(0, 10);
     return String(v);
   }
-  return row[missingKey(f.key)] ?? "";
+  return "";
 }
 
 function tableToCsv(
