@@ -4,17 +4,17 @@ import { computeMeasures } from "@/lib/measures";
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border rounded-lg bg-white p-4">
-      <h2 className="font-semibold mb-2 text-sm">{title}</h2>
+    <section className="card p-5">
+      <h2 className="section-title mb-3">{title}</h2>
       {children}
     </section>
   );
 }
 
 const Row = ({ label, value }: { label: string; value: React.ReactNode }) => (
-  <div className="flex justify-between text-sm py-0.5">
-    <span className="text-gray-600">{label}</span>
-    <span className="font-mono">{value}</span>
+  <div className="flex items-baseline justify-between border-b border-cream-100 py-1.5 text-sm last:border-0">
+    <span className="text-ink-700/80">{label}</span>
+    <span className="font-mono font-medium text-ink-900">{value}</span>
   </div>
 );
 
@@ -40,13 +40,15 @@ export default async function SummaryPage() {
   const { imaging, discharge, rehab } = m;
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Summary</h1>
-      <p className="text-sm text-gray-500">Approved episodes only. Cohort, denominator and unresolved counts shown.</p>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="space-y-5">
+      <div>
+        <h1 className="page-title">Registry summary</h1>
+        <p className="page-sub">Approved episodes only — cohort, denominator and unresolved counts shown.</p>
+      </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card title={`Stroke case mix — ${m.approvedCount} approved episodes`}>
-          {Object.entries(m.caseMix).sort().map(([t, n]) => <Row key={t} label={t} value={n} />)}
-          {m.approvedCount === 0 && <p className="text-sm text-gray-400">No approved episodes.</p>}
+          {Object.entries(m.caseMix).sort().map(([t, n]) => <Row key={t} label={t.replace(/_/g, " ")} value={n} />)}
+          {m.approvedCount === 0 && <p className="text-sm text-ink-700/50">No approved episodes.</p>}
         </Card>
 
         <Card title="Arrival-to-imaging time">
@@ -59,7 +61,7 @@ export default async function SummaryPage() {
         <Card title="Acute discharge outcomes">
           <Row label="Episodes with acute outcome" value={discharge.withOutcome} />
           {["home", "inpatient_rehab", "transfer_other_facility", "died_in_hospital", "left_ama", "UNK"].map((d) => (
-            <Row key={d} label={`disposition: ${d}`} value={discharge.dispositions[d] ?? 0} />
+            <Row key={d} label={`disposition: ${d.replace(/_/g, " ")}`} value={discharge.dispositions[d] ?? 0} />
           ))}
           <Row label="vital status unknown" value={discharge.vitalUnknown} />
         </Card>
@@ -72,18 +74,18 @@ export default async function SummaryPage() {
       </div>
 
       <Card title="Follow-up completion (milestones due)">
-        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-sm">
-          <div className="font-medium text-gray-500 text-xs">Milestone</div>
-          <div className="font-medium text-gray-500 text-xs">Due</div>
-          <div className="font-medium text-gray-500 text-xs">Completed</div>
-          <div className="font-medium text-gray-500 text-xs">Unreachable</div>
-          <div className="font-medium text-gray-500 text-xs">Declined</div>
-          <div className="font-medium text-gray-500 text-xs">Outstanding / N/A</div>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-6">
+          <div className="text-xs font-semibold uppercase tracking-wide text-ink-700/60">Milestone</div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-ink-700/60">Due</div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-ink-700/60">Completed</div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-ink-700/60">Unreachable</div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-ink-700/60">Declined</div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-ink-700/60">Outstanding / N/A</div>
           {m.followUps.map((r) => (
             <Fragment key={r.m}>
-              <div>{r.m}d</div>
+              <div className="font-medium">{r.m}d</div>
               <div className="font-mono">{r.due}</div>
-              <div className="font-mono">{r.completed}</div>
+              <div className="font-mono text-emerald-700">{r.completed}</div>
               <div className="font-mono">{r.unreachable}</div>
               <div className="font-mono">{r.declined}</div>
               <div className="font-mono">{r.outstanding} / {r.na}</div>

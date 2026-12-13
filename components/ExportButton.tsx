@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Download } from "lucide-react";
 
 export default function ExportButton() {
   const [busy, setBusy] = useState(false);
@@ -27,10 +28,11 @@ export default function ExportButton() {
 
   return (
     <div>
-      <button className="bg-blue-600 text-white rounded px-4 py-2 text-sm disabled:opacity-50" disabled={busy} onClick={download}>
-        Download export
+      <button className="btn-primary" disabled={busy} onClick={download}>
+        <Download size={16} />
+        {busy ? "Preparing…" : "Download export"}
       </button>
-      {error && <div className="text-sm text-red-600 mt-1">{error}</div>}
+      {error && <div className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
     </div>
   );
 }

@@ -38,15 +38,15 @@ export default async function EpisodePage({ params }: { params: Promise<{ id: st
         <ReviewActions episodeId={episode.id} status={episode.status} />
       )}
       {events.length > 0 && (
-        <section className="border rounded-lg p-4">
-          <h2 className="font-semibold mb-2 text-sm">Review history</h2>
-          <ul className="text-sm space-y-1">
+        <section className="card p-5">
+          <h2 className="section-title mb-4">Review history</h2>
+          <ul className="space-y-0">
             {events.map((ev: any) => (
-              <li key={ev.id} className="flex gap-2 flex-wrap">
-                <span className="text-gray-400">{ev.created.slice(0, 16).replace("T", " ")}</span>
-                <span className="font-medium">{ev.event}</span>
-                <span className="text-gray-500">{ev.expand?.actor?.email ?? ""}</span>
-                {ev.reason && <span className="text-gray-600">— {ev.reason}</span>}
+              <li key={ev.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-cream-100 py-2.5 text-sm last:border-0">
+                <span className="font-mono text-xs text-ink-700/60">{ev.created.slice(0, 16).replace("T", " ")}</span>
+                <span className="font-semibold capitalize text-ink-800">{ev.event}</span>
+                <span className="text-ink-700/70">{ev.expand?.actor?.email ?? ""}</span>
+                {ev.reason && <span className="w-full text-ink-700/80 sm:w-auto sm:flex-1">— {ev.reason}</span>}
               </li>
             ))}
           </ul>

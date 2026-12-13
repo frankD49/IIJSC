@@ -7,8 +7,11 @@ export default async function AdminPage() {
   if (pb.authStore.record?.role !== "admin") redirect("/");
   const users = await pb.collection("users").getFullList({ sort: "email" });
   return (
-    <div className="space-y-4 max-w-3xl">
-      <h1 className="text-xl font-semibold">Staff accounts</h1>
+    <div className="max-w-3xl space-y-5">
+      <div>
+        <h1 className="page-title">Staff accounts</h1>
+        <p className="page-sub">Roles and export permissions.</p>
+      </div>
       <AdminPanel users={JSON.parse(JSON.stringify(users))} />
     </div>
   );

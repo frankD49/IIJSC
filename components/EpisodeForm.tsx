@@ -41,11 +41,11 @@ function FieldInput({
 
   let input: React.ReactNode = null;
   if (f.type === "generated") {
-    input = <div className="py-2 font-mono text-sm">{values[f.key]}</div>;
+    input = <div className="rounded-lg bg-cream-100 px-3 py-2 font-mono text-sm font-medium text-ink-800">{values[f.key]}</div>;
   } else if (f.type === "coded" || f.type === "precision") {
     input = (
       <select
-        className="w-full border rounded px-2 py-1.5 disabled:bg-gray-50"
+        className="input"
         value={values[f.key] ?? ""}
         disabled={disabled}
         onChange={(e) => set(f.key, e.target.value || null)}
@@ -61,9 +61,10 @@ function FieldInput({
     input = (
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         {f.allowedValues.map((v) => (
-          <label key={v} className="flex items-center gap-1.5 text-sm">
+          <label key={v} className="flex items-center gap-1.5 rounded-lg border border-cream-200 bg-cream-50 px-2.5 py-1.5 text-sm text-ink-800 transition hover:border-pine-600/40">
             <input
               type="checkbox"
+              className="accent-pine-700"
               disabled={readOnly}
               checked={current.includes(v)}
               onChange={(e) =>
@@ -80,7 +81,7 @@ function FieldInput({
       <input
         type="number"
         step={f.type === "decimal" ? "any" : "1"}
-        className="w-full border rounded px-2 py-1.5 disabled:bg-gray-50"
+        className="input"
         value={values[f.key] ?? ""}
         disabled={disabled}
         onChange={(e) => set(f.key, e.target.value === "" ? null : e.target.value)}
@@ -90,7 +91,7 @@ function FieldInput({
     input = (
       <input
         type={f.type === "date" ? "date" : "datetime-local"}
-        className="w-full border rounded px-2 py-1.5 disabled:bg-gray-50"
+        className="input"
         value={toInput(values[f.key], f.type)}
         disabled={disabled}
         onChange={(e) => set(f.key, fromInput(e.target.value, f.type))}
@@ -99,7 +100,7 @@ function FieldInput({
   } else {
     input = (
       <input
-        className="w-full border rounded px-2 py-1.5 disabled:bg-gray-50"
+        className="input"
         value={values[f.key] ?? ""}
         disabled={disabled}
         onChange={(e) => set(f.key, e.target.value || null)}
@@ -109,16 +110,16 @@ function FieldInput({
 
   return (
     <div className="min-w-0">
-      <label className="block text-xs font-medium text-gray-600 mb-0.5">
+      <label className="field-label">
         {f.label}
-        {f.essentialAtSubmit && <span className="text-red-500"> *</span>}
-        {f.unit && <span className="text-gray-400"> ({f.unit})</span>}
+        {f.essentialAtSubmit && <span className="text-clay-600"> *</span>}
+        {f.unit && <span className="text-ink-700/50"> ({f.unit})</span>}
       </label>
       <div className="flex gap-2 items-start">
         <div className="flex-1 min-w-0">{input}</div>
         {hasMissingCol && (
           <select
-            className="border rounded px-1.5 py-1.5 text-xs text-gray-600 w-24 disabled:bg-gray-50"
+            className="w-24 rounded-lg border border-cream-200 bg-white px-1.5 py-2 text-xs text-ink-700 focus:border-pine-600 focus:outline-none disabled:bg-cream-100"
             title="Missing-data reason"
             value={missing ?? ""}
             disabled={readOnly}
@@ -149,16 +150,16 @@ function Section({
   readOnly: boolean;
 }) {
   return (
-    <section className="border rounded-lg p-4">
-      <h2 className="font-semibold mb-3">{title}</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <section className="card p-5">
+      <h2 className="section-title mb-4">{title}</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {fields.map((f) => {
           if (f.visibilityRule) {
             const [dep, want] = f.visibilityRule.split("=");
             if (values[dep] !== want) {
               const hiddenHasData = values[f.key] !== null && values[f.key] !== undefined && values[f.key] !== "";
               return hiddenHasData ? (
-                <div key={f.key} className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded p-2">
+                <div key={f.key} className="rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-700">
                   {f.label}: entered data is hidden because {dep} is “{values[dep]}”
                 </div>
               ) : null;
@@ -262,23 +263,16 @@ export default function EpisodeForm({
     }
   }
 
-  const statusBadge: Record<string, string> = {
-    draft: "bg-gray-200",
-    submitted: "bg-blue-100 text-blue-800",
-    returned: "bg-amber-100 text-amber-800",
-    approved: "bg-green-100 text-green-800",
-  };
-
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
+    <div className="space-y-5">
+      <div className="card flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div>
-          <h1 className="text-xl font-semibold font-mono">{episode.episode_id}</h1>
-          <div className="text-sm text-gray-500">
+          <h1 className="page-title font-mono">{episode.episode_id}</h1>
+          <div className="page-sub font-mono">
             Participant {participantCode}
           </div>
         </div>
-        <span className={`px-2.5 py-1 rounded text-sm font-medium ${statusBadge[ep.status] ?? ""}`}>
+        <span className={`badge-${ep.status} !px-3 !py-1 !text-sm`}>
           {ep.status}
         </span>
       </div>
@@ -287,34 +281,34 @@ export default function EpisodeForm({
       <Section title="Risk factors & characterisation (SIREN)" fields={riskFields} values={ep} set={set("ep")} readOnly={readOnly} />
       <Section title="Acute outcome" fields={acuteFields} values={out} set={set("out")} readOnly={readOnly} />
 
-      <section className="border rounded-lg p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold">Inpatient rehabilitation stays</h2>
+      <section className="card p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="section-title">Inpatient rehabilitation stays</h2>
           {!readOnly && (
             <button
-              className="text-sm border rounded px-2 py-1"
+              className="btn-ghost !px-2.5 !py-1 text-xs"
               onClick={() => setStayRows((r) => [...r, newStay()])}
             >
               + Add stay
             </button>
           )}
         </div>
-        {stayRows.length === 0 && <p className="text-sm text-gray-500">No rehabilitation stays recorded.</p>}
+        {stayRows.length === 0 && <p className="text-sm text-ink-700/60">No rehabilitation stays recorded.</p>}
         <div className="space-y-4">
           {stayRows.map((stay, i) => (
-            <div key={stay.id} className="border rounded p-3">
-              <div className="flex justify-between mb-2">
-                <span className="text-sm font-medium">Stay {i + 1}</span>
+            <div key={stay.id} className="rounded-xl border border-cream-200 bg-cream-50/60 p-4">
+              <div className="flex justify-between mb-3">
+                <span className="text-sm font-semibold text-ink-800">Stay {i + 1}</span>
                 {!readOnly && (
                   <button
-                    className="text-xs text-red-600"
+                    className="text-xs font-medium text-red-600 hover:underline"
                     onClick={() => setStayRows((r) => r.filter((_, j) => j !== i))}
                   >
                     Remove
                   </button>
                 )}
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {rehabFields.map((f) => (
                   <FieldInput key={f.key} f={f} values={stay} set={setStay(i)} readOnly={readOnly} />
                 ))}
@@ -324,24 +318,27 @@ export default function EpisodeForm({
         </div>
       </section>
 
-      <section className="border rounded-lg p-4">
-        <h2 className="font-semibold mb-3">Follow-up assessments</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <section className="card p-5">
+        <h2 className="section-title mb-4">Follow-up assessments</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {MILESTONE_ORDER.map((m) => {
             const fup = fupRows.find((r) => r.milestone === m);
             if (!fup) {
               return (
-                <div key={m} className="border rounded p-3 text-sm text-gray-500">
-                  {m}-day follow-up — no anchor date yet (record last known well or arrival)
+                <div key={m} className="rounded-xl border border-dashed border-cream-200 p-4 text-sm text-ink-700/60">
+                  <span className="font-semibold text-ink-800">{m}-day follow-up</span> — no anchor date yet (record last known well or arrival)
                 </div>
               );
             }
             const outcomeVal = fup.contact_outcome ?? "";
             return (
-              <div key={m} className="border rounded p-3 space-y-2">
-                <div className="text-sm font-medium">{m}-day follow-up</div>
-                <div className="text-xs text-gray-500">
-                  Due {fup.due_date?.slice(0, 10) || "—"} · window {fup.window_start?.slice(0, 10) || "—"} → {fup.window_end?.slice(0, 10) || "—"} · anchor {fup.anchor_used}
+              <div key={m} className="rounded-xl border border-cream-200 bg-cream-50/60 p-4 space-y-3">
+                <div className="flex items-baseline justify-between">
+                  <div className="text-sm font-semibold text-ink-800">{m}-day follow-up</div>
+                  <div className="text-[11px] font-medium text-pine-700">anchor {fup.anchor_used}</div>
+                </div>
+                <div className="rounded-lg bg-white px-2.5 py-1.5 text-xs text-ink-700/80">
+                  Due {fup.due_date?.slice(0, 10) || "—"} · window {fup.window_start?.slice(0, 10) || "—"} → {fup.window_end?.slice(0, 10) || "—"}
                 </div>
                 {fupFields
                   .filter((f) => !["milestone", "anchor_used", "due_date", "window_start", "window_end"].includes(f.key))
@@ -360,35 +357,35 @@ export default function EpisodeForm({
         </div>
       </section>
 
-      {msg && <div className="text-sm text-gray-800 bg-gray-100 border rounded p-2">{msg}</div>}
+      {msg && <div className="rounded-xl border border-pine-600/25 bg-pine-600/10 px-4 py-2.5 text-sm font-medium text-pine-800">{msg}</div>}
       {errors.length > 0 && (
-        <div className="text-sm bg-red-50 border border-red-200 rounded p-3">
-          <div className="font-medium text-red-800 mb-1">Cannot submit — fix these:</div>
-          <ul className="list-disc pl-5 text-red-700 space-y-0.5">
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm">
+          <div className="mb-1 font-semibold text-red-800">Cannot submit — fix these:</div>
+          <ul className="list-disc pl-5 space-y-0.5 text-red-700">
             {errors.map((e, i) => <li key={i}>{e.message}</li>)}
           </ul>
         </div>
       )}
       {warnings.length > 0 && (
-        <div className="text-sm bg-amber-50 border border-amber-200 rounded p-3">
-          <div className="font-medium text-amber-800 mb-1">Review flags:</div>
-          <ul className="list-disc pl-5 text-amber-700 space-y-0.5">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
+          <div className="mb-1 font-semibold text-amber-800">Review flags:</div>
+          <ul className="list-disc pl-5 space-y-0.5 text-amber-700">
             {warnings.map((w, i) => <li key={i}>{w.message}</li>)}
           </ul>
         </div>
       )}
 
       {!readOnly && (role === "data_entry" || role === "admin") && (
-        <div className="flex gap-3 sticky bottom-0 bg-white/90 backdrop-blur border-t py-3">
+        <div className="sticky bottom-0 flex gap-3 border-t border-cream-200 bg-cream-50/90 py-4 backdrop-blur">
           <button
-            className="border rounded px-4 py-2 disabled:opacity-50"
+            className="btn-secondary"
             disabled={busy}
             onClick={onSave}
           >
             Save draft
           </button>
           <button
-            className="bg-blue-600 text-white rounded px-4 py-2 disabled:opacity-50"
+            className="btn-primary"
             disabled={busy}
             onClick={onSubmit}
           >

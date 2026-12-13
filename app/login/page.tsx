@@ -29,33 +29,47 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <form onSubmit={signIn} className="w-full max-w-sm bg-white border rounded-lg p-6 space-y-4">
-        <h1 className="text-lg font-semibold">IIJSC Stroke Registry</h1>
-        <div>
-          <label className="block text-xs font-medium text-gray-600 mb-0.5">Email</label>
-          <input
-            type="email" required autoComplete="username"
-            className="w-full border rounded px-2 py-1.5"
-            value={email} onChange={(e) => setEmail(e.target.value)}
-          />
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-pine-900 via-pine-800 to-pine-950 p-4">
+      <div className="w-full max-w-md">
+        <div className="card overflow-hidden">
+          <div className="bg-gradient-to-r from-clay-500 to-clay-600 px-7 py-6 text-white">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 text-sm font-bold">
+                IJ
+              </div>
+              <div className="leading-tight">
+                <div className="font-semibold">Ima &amp; Iboro James Stroke Centre</div>
+                <div className="text-xs text-white/80">Clinical stroke registry</div>
+              </div>
+            </div>
+          </div>
+          <form onSubmit={signIn} className="space-y-4 px-7 py-6">
+            <div>
+              <label className="field-label">Email</label>
+              <input
+                type="email" required autoComplete="username"
+                className="input"
+                value={email} onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="field-label">Password</label>
+              <input
+                type="password" required autoComplete="current-password"
+                className="input"
+                value={password} onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            {error && <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+            <button className="btn-primary w-full justify-center py-2.5" disabled={busy}>
+              {busy ? "Signing in…" : "Sign in"}
+            </button>
+            <p className="text-center text-xs text-ink-700/60">
+              Authorised registry staff only. All activity is audited.
+            </p>
+          </form>
         </div>
-        <div>
-          <label className="block text-xs font-medium text-gray-600 mb-0.5">Password</label>
-          <input
-            type="password" required autoComplete="current-password"
-            className="w-full border rounded px-2 py-1.5"
-            value={password} onChange={(e) => setPassword(e.target.value)}
-          />
-        </div>
-        {error && <div className="text-sm text-red-600">{error}</div>}
-        <button
-          className="w-full bg-blue-600 text-white rounded py-2 disabled:opacity-50"
-          disabled={busy}
-        >
-          Sign in
-        </button>
-      </form>
+      </div>
     </div>
   );
 }

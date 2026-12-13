@@ -36,10 +36,10 @@ export default function AdminPanel({ users }: { users: any[] }) {
 
   return (
     <div className="space-y-6">
-      <div className="border rounded-lg bg-white overflow-hidden">
+      <div className="card overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-xs text-gray-500">
-            <tr><th className="px-3 py-2">Email</th><th className="px-3 py-2">Role</th><th className="px-3 py-2">Export</th><th className="px-3 py-2"></th></tr>
+          <thead className="table-head">
+            <tr><th className="px-4 py-3">Email</th><th className="px-4 py-3">Role</th><th className="px-4 py-3">Export</th><th className="px-4 py-3"></th></tr>
           </thead>
           <tbody>
             {users.map((u) => (
@@ -49,23 +49,23 @@ export default function AdminPanel({ users }: { users: any[] }) {
         </table>
       </div>
 
-      <form onSubmit={create} className="border rounded-lg bg-white p-4 space-y-2 max-w-md">
-        <h2 className="font-semibold text-sm">Create account</h2>
-        <input required type="email" className="w-full border rounded px-2 py-1.5 text-sm" placeholder="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input required type="password" minLength={8} className="w-full border rounded px-2 py-1.5 text-sm" placeholder="password (min 8 chars)" value={password} onChange={(e) => setPassword(e.target.value)} />
-        <div className="flex gap-3 items-center text-sm">
-          <select className="border rounded px-2 py-1.5" value={role} onChange={(e) => setRole(e.target.value)}>
+      <form onSubmit={create} className="card max-w-md space-y-3 p-5">
+        <h2 className="section-title">Create account</h2>
+        <input required type="email" className="input" placeholder="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input required type="password" minLength={8} className="input" placeholder="password (min 8 chars)" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <select className="input w-auto" value={role} onChange={(e) => setRole(e.target.value)}>
             <option value="data_entry">data_entry</option>
             <option value="reviewer">reviewer</option>
             <option value="admin">admin</option>
           </select>
-          <label className="flex items-center gap-1.5">
-            <input type="checkbox" checked={canExport} onChange={(e) => setCanExport(e.target.checked)} />
+          <label className="flex items-center gap-1.5 text-ink-800">
+            <input type="checkbox" className="accent-pine-700" checked={canExport} onChange={(e) => setCanExport(e.target.checked)} />
             can export
           </label>
-          <button className="bg-blue-600 text-white rounded px-3 py-1.5 ml-auto disabled:opacity-50" disabled={busy}>Create</button>
+          <button className="btn-primary ml-auto" disabled={busy}>Create</button>
         </div>
-        {msg && <div className="text-sm text-gray-600">{msg}</div>}
+        {msg && <div className="rounded-lg bg-cream-100 px-3 py-2 text-sm text-ink-800">{msg}</div>}
       </form>
     </div>
   );
@@ -76,21 +76,21 @@ function UserRow({ u, onSave }: { u: any; onSave: (id: string, role: string, ex:
   const [ex, setEx] = useState(!!u.can_export);
   const dirty = role !== u.role || ex !== !!u.can_export;
   return (
-    <tr className="border-t">
-      <td className="px-3 py-2">{u.email}</td>
-      <td className="px-3 py-2">
-        <select className="border rounded px-1.5 py-1" value={role} onChange={(e) => setRole(e.target.value)}>
+    <tr className="table-row">
+      <td className="px-4 py-3">{u.email}</td>
+      <td className="px-4 py-3">
+        <select className="input w-auto !py-1.5" value={role} onChange={(e) => setRole(e.target.value)}>
           <option value="data_entry">data_entry</option>
           <option value="reviewer">reviewer</option>
           <option value="admin">admin</option>
         </select>
       </td>
-      <td className="px-3 py-2">
-        <input type="checkbox" checked={ex} onChange={(e) => setEx(e.target.checked)} />
+      <td className="px-4 py-3">
+        <input type="checkbox" className="accent-pine-700" checked={ex} onChange={(e) => setEx(e.target.checked)} />
       </td>
-      <td className="px-3 py-2 text-right">
+      <td className="px-4 py-3 text-right">
         {dirty && (
-          <button className="text-blue-600 text-sm" onClick={() => onSave(u.id, role, ex)}>Save</button>
+          <button className="btn-ghost !px-2.5 !py-1 text-sm" onClick={() => onSave(u.id, role, ex)}>Save</button>
         )}
       </td>
     </tr>

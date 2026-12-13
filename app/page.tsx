@@ -1,12 +1,6 @@
 import Link from "next/link";
+import { FilePlus2, Search } from "lucide-react";
 import { serverClient } from "@/lib/pb";
-
-const STATUS_BADGE: Record<string, string> = {
-  draft: "bg-gray-200",
-  submitted: "bg-blue-100 text-blue-800",
-  returned: "bg-amber-100 text-amber-800",
-  approved: "bg-green-100 text-green-800",
-};
 
 export default async function RegisterPage({
   searchParams,
@@ -42,80 +36,87 @@ export default async function RegisterPage({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Case register</h1>
-        <Link href="/episodes/new" className="bg-blue-600 text-white rounded px-3 py-1.5 text-sm">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="page-title">Case register</h1>
+          <p className="page-sub">{episodes.length} stroke episode{episodes.length === 1 ? "" : "s"} on record</p>
+        </div>
+        <Link href="/episodes/new" className="btn-primary">
+          <FilePlus2 size={16} />
           New case
         </Link>
       </div>
 
-      <form className="flex flex-wrap gap-2 text-sm" method="get">
-        <input name="q" defaultValue={sp.q} placeholder="Code or episode ID" className="border rounded px-2 py-1.5" />
-        <select name="status" defaultValue={sp.status ?? ""} className="border rounded px-2 py-1.5">
+      <form className="card flex flex-wrap items-center gap-2.5 px-4 py-3" method="get">
+        <div className="relative min-w-48 flex-1">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-700/40" />
+          <input name="q" defaultValue={sp.q} placeholder="Episode or participant code" className="input pl-8" />
+        </div>
+        <select name="status" defaultValue={sp.status ?? ""} className="input w-auto">
           <option value="">All statuses</option>
           {["draft", "submitted", "returned", "approved"].map((s) => <option key={s}>{s}</option>)}
         </select>
-        <select name="type" defaultValue={sp.type ?? ""} className="border rounded px-2 py-1.5">
+        <select name="type" defaultValue={sp.type ?? ""} className="input w-auto">
           <option value="">All stroke types</option>
           {["ischaemic", "intracerebral_haemorrhage", "subarachnoid_haemorrhage", "undetermined"].map((t) => <option key={t}>{t}</option>)}
         </select>
-        <label className="flex items-center gap-1.5">
-          <input type="checkbox" name="due" value="1" defaultChecked={sp.due === "1"} />
+        <label className="flex items-center gap-1.5 text-sm text-ink-800">
+          <input type="checkbox" name="due" value="1" defaultChecked={sp.due === "1"} className="accent-pine-700" />
           Follow-up due
         </label>
-        <button className="border rounded px-3 py-1.5">Filter</button>
+        <button className="btn-secondary">Filter</button>
       </form>
 
       {/* desktop table */}
-      <div className="hidden md:block border rounded-lg bg-white overflow-hidden">
+      <div className="card hidden overflow-hidden md:block">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-xs text-gray-500">
+          <thead className="table-head">
             <tr>
-              <th className="px-3 py-2">Episode</th>
-              <th className="px-3 py-2">Participant</th>
-              <th className="px-3 py-2">Type</th>
-              <th className="px-3 py-2">Stroke type</th>
-              <th className="px-3 py-2">Arrival</th>
-              <th className="px-3 py-2">Status</th>
+              <th className="px-4 py-3">Episode</th>
+              <th className="px-4 py-3">Participant</th>
+              <th className="px-4 py-3">Type</th>
+              <th className="px-4 py-3">Stroke type</th>
+              <th className="px-4 py-3">Arrival</th>
+              <th className="px-4 py-3">Status</th>
             </tr>
           </thead>
           <tbody>
             {episodes.map((e) => (
-              <tr key={e.id} className="border-t hover:bg-gray-50">
-                <td className="px-3 py-2 font-mono">
-                  <Link className="text-blue-600" href={`/episodes/${e.id}`}>{e.episode_id}</Link>
+              <tr key={e.id} className="table-row">
+                <td className="px-4 py-3 font-mono">
+                  <Link className="font-medium text-pine-700 hover:text-clay-600 hover:underline" href={`/episodes/${e.id}`}>{e.episode_id}</Link>
                 </td>
-                <td className="px-3 py-2 font-mono">{e.expand?.participant?.participant_code}</td>
-                <td className="px-3 py-2">{e.episode_type}</td>
-                <td className="px-3 py-2">{e.final_stroke_type || "—"}</td>
-                <td className="px-3 py-2">{e.arrival_datetime?.slice(0, 10) || "—"}</td>
-                <td className="px-3 py-2">
-                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${STATUS_BADGE[e.status]}`}>{e.status}</span>
+                <td className="px-4 py-3 font-mono">{e.expand?.participant?.participant_code}</td>
+                <td className="px-4 py-3 capitalize">{e.episode_type?.replace("_", " ")}</td>
+                <td className="px-4 py-3">{e.final_stroke_type?.replace(/_/g, " ") || "—"}</td>
+                <td className="px-4 py-3">{e.arrival_datetime?.slice(0, 10) || "—"}</td>
+                <td className="px-4 py-3">
+                  <span className={`badge-${e.status}`}>{e.status}</span>
                 </td>
               </tr>
             ))}
             {episodes.length === 0 && (
-              <tr><td colSpan={6} className="px-3 py-6 text-center text-gray-400">No cases match.</td></tr>
+              <tr><td colSpan={6} className="px-4 py-10 text-center text-ink-700/50">No cases match.</td></tr>
             )}
           </tbody>
         </table>
       </div>
 
       {/* phone cards */}
-      <div className="md:hidden space-y-2">
+      <div className="space-y-2.5 md:hidden">
         {episodes.map((e) => (
-          <Link key={e.id} href={`/episodes/${e.id}`} className="block border rounded-lg bg-white p-3">
-            <div className="flex justify-between">
-              <span className="font-mono font-medium">{e.episode_id}</span>
-              <span className={`px-2 py-0.5 rounded text-xs font-medium ${STATUS_BADGE[e.status]}`}>{e.status}</span>
+          <Link key={e.id} href={`/episodes/${e.id}`} className="card block p-4">
+            <div className="flex items-center justify-between">
+              <span className="font-mono font-semibold text-pine-700">{e.episode_id}</span>
+              <span className={`badge-${e.status}`}>{e.status}</span>
             </div>
-            <div className="text-sm text-gray-500 mt-1">
-              {e.expand?.participant?.participant_code} · {e.final_stroke_type || "stroke type —"} · {e.arrival_datetime?.slice(0, 10) || "no arrival"}
+            <div className="mt-1.5 text-sm text-ink-700/80">
+              {e.expand?.participant?.participant_code} · {e.final_stroke_type?.replace(/_/g, " ") || "stroke type —"} · {e.arrival_datetime?.slice(0, 10) || "no arrival"}
             </div>
           </Link>
         ))}
-        {episodes.length === 0 && <div className="text-center text-gray-400 py-6">No cases match.</div>}
+        {episodes.length === 0 && <div className="py-10 text-center text-ink-700/50">No cases match.</div>}
       </div>
     </div>
   );
