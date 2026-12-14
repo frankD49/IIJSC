@@ -9,9 +9,10 @@ import {
   Download,
   FilePlus2,
   LogOut,
+  Phone,
   Settings2,
 } from "lucide-react";
-import { browserClient } from "@/lib/pb-browser";
+import { browserClient, PB_URL } from "@/lib/pb-browser";
 
 const LINKS = [
   { href: "/", label: "Case register", icon: ClipboardList },
@@ -19,6 +20,7 @@ const LINKS = [
   { href: "/review", label: "Review", icon: ClipboardCheck },
   { href: "/summary", label: "Summary", icon: Activity },
   { href: "/export", label: "Export", icon: Download },
+  { href: `${PB_URL}/rcf/`, label: "Contacts", icon: Phone, external: true },
 ];
 
 function NavLinks({ role }: { role: string }) {
@@ -26,10 +28,15 @@ function NavLinks({ role }: { role: string }) {
   const links = role === "admin" ? [...LINKS, { href: "/admin", label: "Staff", icon: Settings2 }] : LINKS;
   return (
     <>
-      {links.map(({ href, label, icon: Icon }) => {
-        const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-        return (
-          <Link key={href} href={href} className={`sidebar-link ${active ? "sidebar-link-active" : ""}`}>
+      {links.map(({ href, label, icon: Icon, external }) => {
+        const cls = `sidebar-link ${!external && (href === "/" ? pathname === "/" : pathname.startsWith(href)) ? "sidebar-link-active" : ""}`;
+        return external ? (
+          <a key={href} href={href} className={cls}>
+            <Icon size={17} strokeWidth={2} />
+            {label}
+          </a>
+        ) : (
+          <Link key={href} href={href} className={cls}>
             <Icon size={17} strokeWidth={2} />
             {label}
           </Link>

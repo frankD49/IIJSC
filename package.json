@@ -7,7 +7,7 @@
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
-    "pb": "pocketbase serve --dir pb/pb_data --migrationsDir pb/pb_migrations --hooksDir pb/pb_hooks",
+    "pb": "pocketbase serve --dir pb/pb_data --migrationsDir pb/pb_migrations --hooksDir pb/pb_hooks --publicDir pb/pb_public",
     "pb:migrate": "pocketbase migrate up --dir pb/pb_data --migrationsDir pb/pb_migrations",
     "seed": "node scripts/seed.ts",
     "check:dictionary": "node scripts/check-dictionary.ts",

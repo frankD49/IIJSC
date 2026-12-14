@@ -12,8 +12,10 @@ source of truth. Backend is **PocketBase 0.43** (collections + API rules +
 | `data-dictionary.csv` | Versioned field dictionary: key, label, definition, type, allowed values, unit, source, required stage, `essential_at_submit`, missing-data options, visibility rule, validation rules, export file. |
 | `pb/pb_migrations/` | Collection schema + API rules + indexes (incl. partial unique index on `client_request_id`). |
 | `pb/pb_hooks/main.pb.js` | Code generation (`P-…`, `E-…` via `counters`), edit-lock guards, status-field protection, submit/approve/return/reopen endpoints `/api/registry/{submit,review}`, field-level `audit_log`, follow-up milestone generation, death propagation (`NA`), users self-edit guard. |
+| `pb/pb_public/rcf/` | Registry Contact Finder — single-page web app served by PocketBase at `/rcf/`; links participant codes to phone numbers in the `contact_links` collection (excluded from exports). |
 | `pb/pb_hooks/registry-utils.js` | Shared hook helpers (CJS module; required per-callback — PocketBase hook callbacks run in isolated realms, file scope is not shared). |
-| `lib/` | `dictionary.ts` (loader), `csv.ts`, `validation.ts` (ranges, cross-field rules, essential-at-submit), `followups.ts` (30/90/180-day windows), `export.ts` (CSV + manifest builder), `pb.ts`/`pb-browser.ts` (server/browser clients). |
+| `lib/` | `dictionary.ts` (loader), `csv.ts`, `validation.ts` (ranges, cross-field rules, essential-at-submit), `measures.ts` (summary metrics), `export.ts` (CSV + manifest builder), `pb.ts`/`pb-browser.ts` (server/browser clients). |
+| `deploy/` | `ON-PREM.md` — self-hosted runbook (mini-PC + travel router, $0/month). |
 | `app/` | Pages: `/` case register, `/episodes/new`, `/episodes/[id]` (dictionary-driven form), `/review`, `/export`, `/summary`, `/admin`, `/login`; `actions.ts` server actions; `api/export/route.ts` zipped export. |
 | `scripts/` | `check-dictionary.ts`, `seed.ts`, `verify-export.ts`, `test-rules.ts`, `recalc-summary.ts`, `lib.ts`. Node 24 runs them via native TS type-stripping. |
 

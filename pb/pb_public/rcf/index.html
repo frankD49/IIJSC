@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RCF — IIJSC Contact Finder</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23c2521e'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>IJ</text></svg>">
+<style>
+  :root {
+    --cream-50:#faf7f2; --cream-100:#f4eee5; --cream-200:#eadfd4;
+    --pine-600:#17705f; --pine-700:#14594c; --pine-800:#12443c; --pine-950:#0a2622;
+    --clay-500:#d96b3f; --clay-600:#c2521e; --clay-700:#a34318;
+    --ink-700:#4a4239; --ink-800:#37312b; --ink-900:#241f1b;
+    --red-50:#fef2f2; --red-700:#b91c1c; --green-50:#ecfdf5; --green-700:#047857;
+  }
+  * { box-sizing:border-box; margin:0 }
+  body { background:var(--cream-50); color:var(--ink-900); font-family:system-ui,-apple-system,sans-serif; min-height:100vh }
+  header { background:linear-gradient(160deg,var(--pine-800),var(--pine-950)); color:#fff; padding:14px 18px;
+           display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:5 }
+  .mark { width:36px; height:36px; border-radius:10px; background:var(--clay-500); display:flex;
+          align-items:center; justify-content:center; font-weight:700; font-size:13px }
+  header .t { line-height:1.15 }
+  header .t b { font-size:14px; display:block }
+  header .t span { font-size:11px; opacity:.65 }
+  header button { margin-left:auto; background:rgba(255,255,255,.12); border:0; color:#fff;
+                  border-radius:8px; padding:7px 12px; font-size:12px; cursor:pointer }
+  main { max-width:560px; margin:0 auto; padding:18px 14px 90px }
+  .card { background:#fff; border:1px solid var(--cream-200); border-radius:16px;
+          box-shadow:0 1px 4px rgba(36,31,27,.06); padding:16px }
+  input, textarea { width:100%; border:1px solid var(--cream-200); border-radius:10px; padding:10px 12px;
+                    font-size:15px; background:#fff; color:var(--ink-900); outline:none }
+  input:focus, textarea:focus { border-color:var(--pine-600); box-shadow:0 0 0 3px rgba(23,112,95,.15) }
+  label { display:block; font-size:12px; font-weight:600; color:var(--ink-700); margin:0 0 5px }
+  .field { margin-bottom:12px }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:0; cursor:pointer;
+         border-radius:10px; padding:10px 16px; font-size:14px; font-weight:600 }
+  .btn-primary { background:var(--clay-600); color:#fff; width:100% } .btn-primary:hover{background:var(--clay-700)}
+  .btn-ghost { background:transparent; color:var(--pine-700); padding:8px 10px; font-size:13px }
+  .btn-danger { background:var(--red-50); color:var(--red-700); padding:8px 10px; font-size:13px }
+  .row { display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--cream-200);
+         border-radius:14px; padding:12px 14px; margin-bottom:9px; cursor:pointer }
+  .row:hover { border-color:var(--pine-600) }
+  .row .code { font-family:ui-monospace,monospace; font-weight:700; font-size:15px }
+  .row .phone { font-size:14px; margin-top:2px }
+  .row .note { font-size:12px; color:var(--ink-700); opacity:.8; margin-top:2px }
+  .row .acts { margin-left:auto; display:flex; gap:4px; flex-shrink:0 }
+  .iconbtn { border:0; border-radius:9px; padding:8px 10px; cursor:pointer; font-size:16px; background:var(--cream-100) }
+  .iconbtn.call { background:var(--green-50) }
+  .empty { text-align:center; color:var(--ink-700); opacity:.7; padding:44px 20px; font-size:14px }
+  .hint { font-size:12px; color:var(--ink-700); opacity:.75; margin-top:14px; text-align:center; line-height:1.5 }
+  .err { background:var(--red-50); color:var(--red-700); border-radius:10px; padding:9px 12px; font-size:13px; margin-bottom:12px }
+  .ok  { background:var(--green-50); color:var(--green-700); border-radius:10px; padding:9px 12px; font-size:13px; margin-bottom:12px }
+  .fab { position:fixed; right:18px; bottom:22px; border-radius:14px; padding:14px 20px;
+         background:var(--clay-600); color:#fff; border:0; font-size:15px; font-weight:700; cursor:pointer;
+         box-shadow:0 4px 14px rgba(194,82,30,.4) }
+  .fab:hover { background:var(--clay-700) }
+  .modal { position:fixed; inset:0; background:rgba(36,31,27,.45); display:flex;
+           align-items:flex-end; justify-content:center; z-index:10 }
+  .modal .card { width:100%; max-width:560px; border-radius:20px 20px 0 0; padding:20px; margin-bottom:0 }
+  .modal h2 { font-size:16px; margin-bottom:14px }
+  .hidden { display:none !important }
+  h1.page { font-size:20px; margin-bottom:3px }
+  p.sub { font-size:13px; color:var(--ink-700); opacity:.8; margin-bottom:14px }
+</style>
+</head>
+<body>
+
+<div id="login" class="hidden">
+  <main style="display:flex;min-height:100vh;align-items:center">
+    <div class="card" style="width:100%">
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:18px">
+        <div class="mark">IJ</div>
+        <div><b>Ima &amp; Iboro James Stroke Centre</b><br>
+        <span style="font-size:12px;color:var(--ink-700)">Contact Finder — follow-up phone lookup</span></div>
+      </div>
+      <div id="loginErr" class="err hidden"></div>
+      <div class="field"><label>Staff email</label><input id="email" type="email" autocomplete="username"></div>
+      <div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
+      <button class="btn btn-primary" onclick="signIn()">Sign in</button>
+      <p class="hint">Same account as the registry app.</p>
+    </div>
+  </main>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="mark">IJ</div>
+    <div class="t"><b>Contact Finder</b><span>Ima &amp; Iboro James Stroke Centre</span></div>
+    <button onclick="signOut()">Sign out</button>
+  </header>
+  <main>
+    <h1 class="page">Linked contacts</h1>
+    <p class="sub">Enter the participant ID — get the contact number.</p>
+    <div class="field"><input id="q" placeholder="Search ID, number or note" oninput="load(true)"></div>
+    <div id="list"></div>
+    <p class="hint">Shared across staff devices. The registry itself stores no identifiers —
+    this list is the centre's private linkage for follow-up calls.</p>
+  </main>
+  <button class="fab" onclick="openForm()">＋ Link contact</button>
+</div>
+
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeForm()">
+  <div class="card">
+    <h2 id="modalTitle">Link contact</h2>
+    <div id="formErr" class="err hidden"></div>
+    <input type="hidden" id="fid">
+    <div class="field"><label>Participant ID (same as registry)</label>
+      <input id="fcode" placeholder="P-000001" style="font-family:ui-monospace,monospace"></div>
+    <div class="field"><label>Contact number</label>
+      <input id="fphone" type="tel" placeholder="+233 …"></div>
+    <div class="field"><label>Note (optional)</label>
+      <input id="fnote" placeholder="e.g. participant's daughter — best weekday mornings"></div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <button class="btn btn-primary" style="flex:1" onclick="save()">Save link</button>
+      <button class="btn btn-ghost" onclick="closeForm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let token = localStorage.getItem('rcf_token') || '';
+let debounce;
+
+async function api(path, opts = {}) {
+  const res = await fetch('/api' + path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', Authorization: token, ...(opts.headers || {}) },
+  });
+  if (res.status === 401) { signOut(); throw new Error('Signed out'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || `Error ${res.status}`);
+  return data;
+}
+
+async function signIn() {
+  $('loginErr').classList.add('hidden');
+  try {
+    const res = await fetch('/api/collections/users/auth-with-password', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identity: $('email').value.trim(), password: $('password').value }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error('Sign-in failed — check email and password');
+    token = data.token;
+    localStorage.setItem('rcf_token', token);
+    showApp();
+  } catch (e) { $('loginErr').textContent = e.message; $('loginErr').classList.remove('hidden'); }
+}
+
+function signOut() {
+  token = ''; localStorage.removeItem('rcf_token');
+  $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+}
+
+async function load(debounced) {
+  clearTimeout(debounce);
+  debounce = setTimeout(async () => {
+    const q = $('q').value.trim().replace(/"/g, '');
+    const filter = q ? `?perPage=100&filter=(participant_code ~ "${q}" || phone ~ "${q}" || note ~ "${q}")` : '?perPage=200';
+    try {
+      const { items } = await api(`/collections/contact_links/records${filter}&sort=participant_code`);
+      $('list').innerHTML = items.length ? items.map(row).join('')
+        : `<div class="empty">${q ? `No contact linked to “${q}”.` : 'No contacts yet — tap ＋ Link contact when entering a case.'}</div>`;
+    } catch (e) {
+      $('list').innerHTML = `<div class="err">${e.message}</div>`;
+    }
+  }, debounced ? 200 : 0);
+}
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function row(l) {
+  return `<div class="row" onclick="openForm(${JSON.stringify(l.id).replace(/"/g,'&quot;')})">
+    <div>
+      <div class="code">${esc(l.participant_code)}</div>
+      <div class="phone">${esc(l.phone)}</div>
+      ${l.note ? `<div class="note">${esc(l.note)}</div>` : ''}
+    </div>
+    <div class="acts" onclick="event.stopPropagation()">
+      <a class="iconbtn call" href="tel:${esc(l.phone)}">📞</a>
+      <button class="iconbtn" onclick="del(${JSON.stringify(l.id).replace(/"/g,'&quot;')})">🗑</button>
+    </div>
+  </div>`;
+}
+
+let editing = null;
+async function openForm(id) {
+  editing = id || null;
+  $('formErr').classList.add('hidden');
+  $('modalTitle').textContent = id ? 'Edit contact' : 'Link contact';
+  $('fid').value = id || '';
+  $('fcode').value = ''; $('fphone').value = ''; $('fnote').value = '';
+  if (id) {
+    const l = await api(`/collections/contact_links/records/${id}`);
+    $('fcode').value = l.participant_code; $('fphone').value = l.phone; $('fnote').value = l.note || '';
+  }
+  $('modal').classList.remove('hidden');
+}
+function closeForm() { $('modal').classList.add('hidden'); }
+
+async function save() {
+  $('formErr').classList.add('hidden');
+  const body = {
+    participant_code: $('fcode').value.trim().toUpperCase(),
+    phone: $('fphone').value.trim(),
+    note: $('fnote').value.trim(),
+  };
+  if (!body.participant_code || !body.phone) {
+    $('formErr').textContent = 'Participant ID and contact number are required';
+    $('formErr').classList.remove('hidden'); return;
+  }
+  try {
+    if (editing) await api(`/collections/contact_links/records/${editing}`, { method: 'PATCH', body: JSON.stringify(body) });
+    else await api('/collections/contact_links/records', { method: 'POST', body: JSON.stringify(body) });
+    closeForm(); load();
+  } catch (e) {
+    $('formErr').textContent = /unique/i.test(e.message) ? `${body.participant_code} is already linked` : e.message;
+    $('formErr').classList.remove('hidden');
+  }
+}
+
+async function del(id) {
+  if (!confirm('Delete this contact link?')) return;
+  await api(`/collections/contact_links/records/${id}`, { method: 'DELETE' });
+  load();
+}
+
+if (token) { showApp(); } else { signOut(); }
+function showApp() { $('login').classList.add('hidden'); $('app').classList.remove('hidden'); load(); }
+$('password')?.addEventListener('keydown', e => e.key === 'Enter' && signIn());
+</script>
+</body>
+</html>
